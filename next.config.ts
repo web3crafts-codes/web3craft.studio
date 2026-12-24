@@ -7,13 +7,20 @@ import {
 export default function nextConfig(phase: string): NextConfig {
   const isProdPhase =
     phase === PHASE_PRODUCTION_BUILD || phase === PHASE_PRODUCTION_SERVER;
+  const isVercel = process.env.VERCEL === "1";
 
   return {
-    distDir: isProdPhase ? ".next-build" : ".next",
+    distDir: !isVercel && isProdPhase ? ".next-build" : ".next",
     reactStrictMode: true,
     poweredByHeader: false,
     images: {
       formats: ["image/avif", "image/webp"],
+      remotePatterns: [
+        {
+          protocol: "https",
+          hostname: "*.supabase.co",
+        },
+      ],
     },
     async headers() {
       return [
